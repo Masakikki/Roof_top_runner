@@ -123,8 +123,8 @@ export const MESSAGES = {
 
   ja: {
     // Document & Title Screen
-    pageTitle: "ルーフトップランナー",
-    title: "ルーフトップランナー",
+    pageTitle: "屋上ダッシュ",
+    title: "屋上ダッシュ",
     tagline: "屋上を駆け抜け、世界の空へ。",
     start: "スタート",
     bestChip: (bestStr) => "ベスト: " + bestStr,
