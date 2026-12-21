@@ -103,7 +103,11 @@ export const CONFIG = {
 
   // LocalStorage keys
   storageBestKey: "rooftopRunner_best_v1",
-  storageMuteKey: "rooftopRunner_muted_v1"
+  storageMuteKey: "rooftopRunner_muted_v1",
+
+  // Share links
+  shareUrl: "https://x.gd/bBNYg",
+  shareIntentBaseUrl: "https://twitter.com/intent/tweet?text="
 };
 
 export const RAINBOW_COLORS = [

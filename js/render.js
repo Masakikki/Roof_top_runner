@@ -1873,6 +1873,21 @@ export class GameRenderer {
     this.dom.resultOverlay.classList.remove("hidden");
   }
 
+  buildShareText(game, finalScore) {
+    const score = finalScore !== undefined ? finalScore : game.score;
+    return t("shareText", {
+      distMeters: game.distMeters,
+      scoreStr: score.toLocaleString(),
+      coins: game.coinsCollected,
+      cityName: getCityText(game.currentCity.id).name,
+      url: CONFIG.shareUrl
+    });
+  }
+
+  buildShareUrl(game, finalScore) {
+    return CONFIG.shareIntentBaseUrl + encodeURIComponent(this.buildShareText(game, finalScore));
+  }
+
   syncHUD(game) {
     const distM = game.distMeters;
     const score = game.score;

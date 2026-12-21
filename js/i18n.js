@@ -71,6 +71,19 @@ export const MESSAGES = {
     statCity: "City",
     playAgain: "Play Again",
     backToTitle: "Back to Title",
+    shareOnX: "Share on X",
+    shareText: ({ distMeters, scoreStr, coins, cityName, url }) =>
+      "I ran " +
+      distMeters +
+      "m in Rooftop Runner!\nScore: " +
+      scoreStr +
+      " | Coins: " +
+      coins +
+      " | City: " +
+      cityName +
+      "\n" +
+      url +
+      "\n#RooftopRunner #BrowserGame",
 
     // Districts (keyed by DISTRICTS[i].id)
     districts: {
@@ -186,6 +199,19 @@ export const MESSAGES = {
     statCity: "到達都市",
     playAgain: "もう一度遊ぶ",
     backToTitle: "タイトルに戻る",
+    shareOnX: "Xで共有",
+    shareText: ({ distMeters, scoreStr, coins, cityName, url }) =>
+      "『屋上ダッシュ』で" +
+      distMeters +
+      "m走破！\nスコア: " +
+      scoreStr +
+      " / コイン: " +
+      coins +
+      " / 到達都市: " +
+      cityName +
+      "\n" +
+      url +
+      "\n#屋上ダッシュ #ブラウザゲーム",
 
     // Districts (keyed by DISTRICTS[i].id)
     districts: {

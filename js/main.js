@@ -70,6 +70,12 @@ document.getElementById("retryBtn").addEventListener("click", (e) => {
   startGame();
 });
 
+document.getElementById("shareXBtn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const shareUrl = renderer.buildShareUrl(game);
+  window.open(shareUrl, "_blank", "noopener,noreferrer");
+});
+
 document.getElementById("toTitleBtn").addEventListener("click", (e) => {
   e.stopPropagation();
   renderer.showTitleOverlay();
