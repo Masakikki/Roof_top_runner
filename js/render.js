@@ -1,11 +1,11 @@
 import {
   CONFIG,
   RAINBOW_COLORS,
-  UI_TEXT,
   clamp,
   lerp,
   rgbStr
 } from "./config.js";
+import { t, getCityText, getDistrictText } from "./i18n.js";
 import {
   DISTRICTS,
   CITIES,
@@ -1412,8 +1412,8 @@ export class GameRenderer {
     const nextCity = CITIES[g.nextCityIdx % CITIES.length];
     const nextDist = DISTRICTS[g.nextDistrictIdx % DISTRICTS.length];
     const text = g.isCityWarp
-      ? "CITY WARP: " + nextCity.name.toUpperCase()
-      : g.meters + "m · " + nextDist.name.toUpperCase();
+      ? t("gateCityWarp", getCityText(nextCity.id).name)
+      : t("gateDistrictWarp", g.meters, getDistrictText(nextDist.id).name);
 
     ctx.shadowBlur = 8;
     ctx.font = "900 " + fontSize + "px -apple-system, BlinkMacSystemFont, sans-serif";
@@ -1840,7 +1840,7 @@ export class GameRenderer {
    * HUD & Overlay Synchronization
    * ========================================================================== */
   refreshBestLabels(best) {
-    this.dom.titleBestChip.textContent = "Best: " + best.toLocaleString();
+    this.dom.titleBestChip.textContent = t("bestChip", best.toLocaleString());
     this.dom.titleBestChip.classList.toggle("hidden", best <= 0);
   }
 
@@ -1860,15 +1860,15 @@ export class GameRenderer {
   }
 
   showResult(game, finalScore) {
-    this.dom.resultDist.textContent = UI_TEXT.youRan(game.distMeters);
-    this.dom.resultCoins.textContent = "Coins: " + game.coinsCollected;
-    this.dom.resultScore.textContent = "Score: " + finalScore.toLocaleString();
-    this.dom.resultBest.textContent = "Best: " + game.best.toLocaleString();
+    this.dom.resultDist.textContent = t("resultDist", game.distMeters);
+    this.dom.resultCoins.textContent = t("resultCoins", game.coinsCollected);
+    this.dom.resultScore.textContent = t("resultScore", finalScore.toLocaleString());
+    this.dom.resultBest.textContent = t("resultBest", game.best.toLocaleString());
     this.dom.newBestTag.classList.toggle("show", game.isNewBest && finalScore > 0);
     this.dom.statCombo.textContent = String(game.maxCombo);
     this.dom.statNear.textContent = String(game.nearMissCount);
     this.dom.statPerfect.textContent = String(game.perfectCount);
-    this.dom.statCity.textContent = game.currentCity.name;
+    this.dom.statCity.textContent = getCityText(game.currentCity.id).name;
     this.refreshBestLabels(game.best);
     this.dom.resultOverlay.classList.remove("hidden");
   }
@@ -1879,8 +1879,11 @@ export class GameRenderer {
 
     this.dom.distVal.textContent = distM + "m";
     this.dom.scoreVal.textContent = score.toLocaleString();
-    this.dom.locationVal.textContent =
-      game.currentCity.name + " · " + game.currentDistrict.name;
+    this.dom.locationVal.textContent = t(
+      "locationValue",
+      getCityText(game.currentCity.id).name,
+      getDistrictText(game.currentDistrict.id).name
+    );
 
     // Next District / City Warp Progress
     const warpStep = CONFIG.districtWarpStep;
@@ -1892,8 +1895,8 @@ export class GameRenderer {
     const warpPct = (warpInSeg / warpStep) * 100;
 
     this.dom.locationPill.classList.toggle("city-warp", isNextCityWarp);
-    this.dom.warpNextLabel.textContent = isNextCityWarp ? "★ City Warp" : "District Warp";
-    this.dom.warpRemainVal.textContent = warpRemain + "m";
+    this.dom.warpNextLabel.textContent = t(isNextCityWarp ? "warpNextCity" : "warpNextDistrict");
+    this.dom.warpRemainVal.textContent = t("warpRemain", warpRemain);
     this.dom.warpProgressFill.style.width = warpPct.toFixed(1) + "%";
 
     // Combo & Fever Display
@@ -1906,17 +1909,16 @@ export class GameRenderer {
       const totalMult = comboMult * (game.fever > 0 ? 2 : 1);
 
       if (game.combo >= 1) {
-        this.dom.comboText.textContent =
-          game.combo + " COMBO" + (totalMult > 1 ? " ×" + totalMult : "");
+        this.dom.comboText.textContent = t("comboCount", game.combo, totalMult);
       } else {
-        this.dom.comboText.textContent = "FEVER TIME ×2";
+        this.dom.comboText.textContent = t("feverTime");
       }
 
       const comboPct = clamp(game.comboTimer / CONFIG.comboWindow, 0, 1) * 100;
       this.dom.comboBarFill.style.width = (game.combo >= 1 ? comboPct : 0).toFixed(1) + "%";
 
       if (game.fever > 0) {
-        this.dom.feverText.textContent = "FEVER ×2 · " + game.fever.toFixed(1) + "s";
+        this.dom.feverText.textContent = t("feverRemaining", game.fever.toFixed(1));
         const feverPct = clamp(game.fever / CONFIG.feverDuration, 0, 1) * 100;
         this.dom.feverBarFill.style.width = feverPct.toFixed(1) + "%";
       }

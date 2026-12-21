@@ -115,21 +115,6 @@ export const RAINBOW_COLORS = [
   "#9775fa"
 ];
 
-export const UI_TEXT = {
-  title: "Rooftop Runner",
-  tagline: "Leap the rooftops. Chase the skyline.",
-  start: "Start",
-  playAgain: "Play Again",
-  nearMiss: "NEAR MISS +25",
-  nearMissFever: "NEAR MISS +50",
-  perfect: "PERFECT +30",
-  perfectFever: "PERFECT +60",
-  feverTrigger: "FEVER ×2!",
-  birdHit: "STAGGER!",
-  milestone: (m) => m + "m MILESTONE!",
-  youRan: (m) => "You ran " + m + "m!"
-};
-
 /* ============================================================================
  * Shared Math & Storage Utilities
  * ============================================================================ */

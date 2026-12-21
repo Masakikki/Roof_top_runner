@@ -1,4 +1,5 @@
 import { clamp } from "./config.js";
+import { applyStaticI18n } from "./i18n.js";
 import { SoundEngine } from "./audio.js";
 import { RooftopRunner } from "./game.js";
 import { GameRenderer } from "./render.js";
@@ -176,8 +177,10 @@ window.addEventListener("keyup", (e) => {
 window.addEventListener("resize", () => renderer.resize());
 
 // Initial UI setup
+applyStaticI18n();
 renderer.refreshBestLabels(game.best);
 renderer.refreshMuteButton(sound.muted);
+renderer.syncHUD(game);
 
 // Main animation loop (schedule next frame first so loop stays resilient)
 let lastTime = performance.now();

@@ -1,6 +1,5 @@
 import {
   CONFIG,
-  UI_TEXT,
   RAINBOW_COLORS,
   clamp,
   lerp,
@@ -8,6 +7,7 @@ import {
   safeGetStorage,
   safeSetStorage
 } from "./config.js";
+import { t, getCityText, getDistrictText } from "./i18n.js";
 import { DISTRICTS, CITIES } from "./themes.js";
 
 /* ============================================================================
@@ -987,7 +987,7 @@ export class RooftopRunner {
               p.x,
               p.y + 2.3,
               p.z,
-              mult > 1 ? UI_TEXT.perfectFever : UI_TEXT.perfect,
+              t(mult > 1 ? "popupPerfectFever" : "popupPerfect"),
               "#ffd43b",
               1.18
             );
@@ -1196,7 +1196,7 @@ export class RooftopRunner {
         this.shake = Math.max(this.shake, 0.34);
         this.sound.playWallHit();
         this.burst(p.x, p.y + 0.9, r.zEnd + 0.28, 16, "dust");
-        this.addPopup(p.x, p.y + 1.9, r.zEnd + 0.28, "BONK!", "#ff8787", 1.1);
+        this.addPopup(p.x, p.y + 1.9, r.zEnd + 0.28, t("popupWallHit"), "#ff8787", 1.1);
         return;
       }
 
@@ -1214,7 +1214,7 @@ export class RooftopRunner {
           this.shake = Math.max(this.shake, 0.22);
           this.sound.playWallHit();
           this.burst(p.x, p.y + 0.85, p.z, 10, "dust");
-          this.addPopup(p.x, p.y + 1.7, p.z, "BONK!", "#ffa8a8", 0.98);
+          this.addPopup(p.x, p.y + 1.7, p.z, t("popupWallHit"), "#ffa8a8", 0.98);
         }
       }
     }
@@ -1299,7 +1299,7 @@ export class RooftopRunner {
           this.flashColor = "#ffe3f1";
           this.flashAlpha = 0.28;
           this.burst(p.x, p.y + 1.4, p.z, 52, "rainbow");
-          this.addPopup(p.x, p.y + 2.6, p.z, UI_TEXT.feverTrigger, "#ff4d94", 1.35);
+          this.addPopup(p.x, p.y + 2.6, p.z, t("popupFever"), "#ff4d94", 1.35);
         }
       }
     }
@@ -1317,6 +1317,8 @@ export class RooftopRunner {
 
         const newCity = CITIES[this.cityIdx % CITIES.length];
         const newDistrict = DISTRICTS[this.districtIdx % DISTRICTS.length];
+        const cityText = getCityText(newCity.id);
+        const districtText = getDistrictText(newDistrict.id);
 
         if (g.isCityWarp) {
           // Grand City Warp transition (bright white flash + light tunnel + large banner; gameplay never pauses!)
@@ -1330,9 +1332,9 @@ export class RooftopRunner {
           this.burst(p.x, p.y + 1.8, p.z - 2, 85, "rainbow");
           this.burst(p.x, p.y + 1.6, p.z - 2, 42, "gold");
           this.warpBanner = {
-            title: newCity.name.toUpperCase(),
-            subtitle: newCity.subtitle + " · " + newDistrict.name,
-            milestoneText: "CITY WARP · " + UI_TEXT.milestone(g.meters),
+            title: t("warpCityTitle", cityText.name),
+            subtitle: t("warpCitySub", cityText.subtitle, districtText.name),
+            milestoneText: t("warpCityMilestone", g.meters),
             isCityWarp: true,
             timer: 3.8,
             maxTimer: 3.8
@@ -1347,9 +1349,9 @@ export class RooftopRunner {
           this.burst(p.x, p.y + 1.5, p.z - 2, 48, "rainbow");
           this.burst(p.x, p.y + 1.5, p.z - 2, 20, "warp");
           this.warpBanner = {
-            title: newDistrict.name.toUpperCase(),
-            subtitle: newCity.name + " · " + newDistrict.subtitle,
-            milestoneText: UI_TEXT.milestone(g.meters),
+            title: t("warpDistrictTitle", districtText.name),
+            subtitle: t("warpDistrictSub", cityText.name, districtText.subtitle),
+            milestoneText: t("warpDistrictMilestone", g.meters),
             isCityWarp: false,
             timer: 2.6,
             maxTimer: 2.6
@@ -1416,7 +1418,7 @@ export class RooftopRunner {
           this.flashAlpha = 0.28;
           this.sound.playBirdHit();
           this.burst(b.x, by, b.z, 24, "feather");
-          this.addPopup(p.x, p.y + 2.3, p.z, UI_TEXT.birdHit, "#ff4d6d", 1.2);
+          this.addPopup(p.x, p.y + 2.3, p.z, t("popupBirdHit"), "#ff4d6d", 1.2);
         } else if (!b.passed && b.z >= p.z) {
           b.passed = true;
           const dPlane = Math.hypot(b.x - p.x, by - bodyY);
@@ -1430,7 +1432,7 @@ export class RooftopRunner {
               p.x,
               p.y + 2.2,
               p.z,
-              mult > 1 ? UI_TEXT.nearMissFever : UI_TEXT.nearMiss,
+              t(mult > 1 ? "popupNearMissFever" : "popupNearMiss"),
               "#38d9a9",
               1.18
             );

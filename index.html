@@ -15,18 +15,18 @@
   <div id="hud">
     <div class="hud-group">
       <div class="hud-pill" id="distPill">
-        <span class="hud-label">Distance</span>
+        <span class="hud-label" data-i18n="hudDistance">Distance</span>
         <span class="hud-value" id="distVal">0m</span>
       </div>
       <div class="hud-pill" id="scorePill">
-        <span class="hud-label">Score</span>
+        <span class="hud-label" data-i18n="hudScore">Score</span>
         <span class="hud-value" id="scoreVal">0</span>
       </div>
     </div>
 
     <div class="hud-group hud-right">
       <div class="hud-pill hud-location" id="locationPill">
-        <span class="hud-label">Skyline</span>
+        <span class="hud-label" data-i18n="hudSkyline">Skyline</span>
         <span class="hud-value" id="locationVal">Tokyo · Downtown</span>
         <div class="warp-progress">
           <div class="warp-progress-meta">
@@ -38,7 +38,7 @@
           </div>
         </div>
       </div>
-      <button id="muteBtn" type="button" aria-label="Toggle Sound" title="Toggle Sound (M)">🔊</button>
+      <button id="muteBtn" type="button" aria-label="Toggle Sound" title="Toggle Sound (M)" data-i18n-aria="muteLabel" data-i18n-title="muteTitle">🔊</button>
     </div>
   </div>
 
@@ -59,19 +59,19 @@
       <div id="warpTitle" class="warp-title">NEON DISTRICT</div>
       <div id="warpSub" class="warp-sub">Tokyo · Bustling Skyline &amp; Glowing Signs</div>
     </div>
-    <div id="birdBanner" class="bird-banner">🐦 Bird Strike! Combo Lost!</div>
+    <div id="birdBanner" class="bird-banner" data-i18n="birdBanner">🐦 Bird Strike! Combo Lost!</div>
   </div>
 
   <!-- Brief Controls Hint at Run Start -->
-  <div id="playHint">CLICK / SPACE to jump (hold for higher) · Mid-air press for Double Jump · Mouse / ←→ to steer</div>
+  <div id="playHint" data-i18n="playHint">CLICK / SPACE to jump (hold for higher) · Mid-air press for Double Jump · Mouse / ←→ to steer</div>
 
   <!-- Title Overlay -->
   <div id="titleOverlay" class="overlay">
     <div class="card">
       <div class="logo-badge" aria-hidden="true">🏃</div>
       <div>
-        <h1 class="title-main">Rooftop Runner</h1>
-        <div class="tagline">Leap the rooftops. Chase the skyline.</div>
+        <h1 class="title-main" data-i18n="title">Rooftop Runner</h1>
+        <div class="tagline" data-i18n="tagline">Leap the rooftops. Chase the skyline.</div>
       </div>
 
       <div id="titleBestChip" class="best-chip hidden">Best: 0</div>
@@ -79,24 +79,24 @@
       <div class="howto-box">
         <div class="howto-row">
           <div class="howto-icon">⬆</div>
-          <div>CLICK or SPACE to jump (hold for higher)</div>
+          <div data-i18n="howtoJump">CLICK or SPACE to jump (hold for higher)</div>
         </div>
         <div class="howto-row">
           <div class="howto-icon">⚡</div>
-          <div>Press again in mid-air for a double jump</div>
+          <div data-i18n="howtoDoubleJump">Press again in mid-air for a double jump</div>
         </div>
         <div class="howto-row">
           <div class="howto-icon">↔</div>
-          <div>Move mouse or ←→ to steer</div>
+          <div data-i18n="howtoSteer">Move mouse or ←→ to steer</div>
         </div>
         <div class="howto-row">
           <div class="howto-icon">★</div>
-          <div>Collect coins, dodge birds, pick your route</div>
+          <div data-i18n="howtoGoal">Collect coins, dodge birds, pick your route</div>
         </div>
       </div>
 
       <div class="btn-row">
-        <button id="startBtn" class="primary-btn" type="button">Start</button>
+        <button id="startBtn" class="primary-btn" type="button" data-i18n="start">Start</button>
       </div>
     </div>
   </div>
@@ -104,7 +104,7 @@
   <!-- Result Overlay -->
   <div id="resultOverlay" class="overlay hidden">
     <div class="card">
-      <div id="newBestTag" class="new-best">★ NEW BEST! ★</div>
+      <div id="newBestTag" class="new-best" data-i18n="newBest">★ NEW BEST! ★</div>
 
       <h2 id="resultDist" class="result-dist">You ran 0m!</h2>
 
@@ -117,26 +117,26 @@
       <div class="stats-grid">
         <div class="stat-cell">
           <div class="stat-val" id="statCombo">0</div>
-          <div class="stat-lbl">Max Combo</div>
+          <div class="stat-lbl" data-i18n="statCombo">Max Combo</div>
         </div>
         <div class="stat-cell">
           <div class="stat-val" id="statNear">0</div>
-          <div class="stat-lbl">Near Miss</div>
+          <div class="stat-lbl" data-i18n="statNear">Near Miss</div>
         </div>
         <div class="stat-cell">
           <div class="stat-val" id="statPerfect">0</div>
-          <div class="stat-lbl">Perfect</div>
+          <div class="stat-lbl" data-i18n="statPerfect">Perfect</div>
         </div>
         <div class="stat-cell">
           <div class="stat-val" id="statCity">Tokyo</div>
-          <div class="stat-lbl">City</div>
+          <div class="stat-lbl" data-i18n="statCity">City</div>
         </div>
       </div>
 
       <div class="btn-row">
-        <button id="retryBtn" class="primary-btn" type="button">Play Again</button>
+        <button id="retryBtn" class="primary-btn" type="button" data-i18n="playAgain">Play Again</button>
       </div>
-      <button id="toTitleBtn" class="secondary-btn" type="button">Back to Title</button>
+      <button id="toTitleBtn" class="secondary-btn" type="button" data-i18n="backToTitle">Back to Title</button>
     </div>
   </div>
 </div>
