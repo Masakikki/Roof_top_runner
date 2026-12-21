@@ -220,18 +220,18 @@ wrapEl.addEventListener("dblclick", (e) => {
   if (game.state === "playing") e.preventDefault();
 });
 
-// Keyboard Controls (Space to Jump / Double Jump, ←→ or A/D to Steer, M to Mute)
+// Keyboard Controls (Space to Jump / Double Jump, A/D to Steer, M to Mute)
 window.addEventListener("keydown", (e) => {
-  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+  if (e.code === "Space") {
     e.preventDefault();
     if (e.repeat) return;
     setTouchUIMode(false);
     if (game.state === "title") {
-      if (e.code === "Space") startGame();
+      startGame();
       return;
     }
     if (game.state === "over") {
-      if (e.code === "Space" && game.overCooldown <= 0) startGame();
+      if (game.overCooldown <= 0) startGame();
       return;
     }
     if (game.state === "playing") {
@@ -246,13 +246,13 @@ window.addEventListener("keydown", (e) => {
     return;
   }
 
-  if (e.code === "ArrowLeft" || e.code === "KeyA") {
+  if (e.code === "KeyA") {
     e.preventDefault();
     setTouchUIMode(false);
     game.keys.left = true;
     game.controlMode = "keyboard";
   }
-  if (e.code === "ArrowRight" || e.code === "KeyD") {
+  if (e.code === "KeyD") {
     e.preventDefault();
     setTouchUIMode(false);
     game.keys.right = true;
@@ -265,11 +265,11 @@ window.addEventListener("keydown", (e) => {
 });
 
 window.addEventListener("keyup", (e) => {
-  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+  if (e.code === "Space") {
     game.onJumpRelease();
   }
-  if (e.code === "ArrowLeft" || e.code === "KeyA") game.keys.left = false;
-  if (e.code === "ArrowRight" || e.code === "KeyD") game.keys.right = false;
+  if (e.code === "KeyA") game.keys.left = false;
+  if (e.code === "KeyD") game.keys.right = false;
 });
 
 window.addEventListener("resize", () => renderer.resize());
