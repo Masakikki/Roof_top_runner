@@ -5,7 +5,7 @@ import {
   lerp,
   rgbStr
 } from "./config.js";
-import { t, getCityText, getDistrictText } from "./i18n.js";
+import { t, getCityText, getDistrictText, isTouchUI } from "./i18n.js";
 import {
   DISTRICTS,
   CITIES,
@@ -1952,6 +1952,13 @@ export class GameRenderer {
 
     // Bird Stagger Banner
     this.dom.birdBanner.classList.toggle("show", game.state === "playing" && game.birdAlertTimer > 0);
+
+    // On-Screen Touch Controls (touch devices only, playing state only)
+    if (this.dom.touchControls) {
+      const showTouch = isTouchUI() && game.state === "playing";
+      this.dom.touchControls.classList.toggle("show", showTouch);
+      this.dom.touchControls.setAttribute("aria-hidden", showTouch ? "false" : "true");
+    }
 
     // Quick Controls Hint during first few seconds
     this.dom.playHint.classList.toggle("show", game.state === "playing" && game.playTime < 5.5);

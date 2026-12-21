@@ -18,14 +18,17 @@ export const MESSAGES = {
     howtoJump: "CLICK or SPACE to jump (hold for higher)",
     howtoDoubleJump: "Press again in mid-air for a double jump",
     howtoSteer: "Move mouse or ←→ to steer",
-    howtoJumpTouch: "Flick UP to jump",
-    howtoDoubleJumpTouch: "Flick UP again in mid-air for a double jump",
-    howtoSteerTouch: "Swipe left/right to steer",
+    howtoJumpTouch: "Tap Jump button to jump (hold for higher)",
+    howtoDoubleJumpTouch: "Tap Jump again in mid-air for a double jump",
+    howtoSteerTouch: "Hold Left / Right buttons to steer",
     howtoGoal: "Collect coins, dodge birds, pick your route",
     playHint:
       "CLICK / SPACE to jump (hold for higher) · Mid-air press for Double Jump · Mouse / ←→ to steer",
     playHintTouch:
-      "Flick UP to jump · Mid-air flick UP for Double Jump · Swipe ←→ to steer",
+      "▲ to jump (hold for higher · mid-air for Double Jump) · Hold ◀▶ to steer",
+    touchLeftLabel: "Move Left",
+    touchRightLabel: "Move Right",
+    touchJumpLabel: "Jump",
 
     // Live HUD
     hudDistance: "Distance",
@@ -151,14 +154,17 @@ export const MESSAGES = {
     howtoJump: "クリック または SPACE でジャンプ（長押しで高く）",
     howtoDoubleJump: "空中でもう一度押すと2段ジャンプ",
     howtoSteer: "マウス移動 または ←→キーで左右に操作",
-    howtoJumpTouch: "上にフリックでジャンプ",
-    howtoDoubleJumpTouch: "空中でもう一度上にフリックで2段ジャンプ",
-    howtoSteerTouch: "左右にスワイプして移動",
+    howtoJumpTouch: "ジャンプボタンをタップでジャンプ（長押しで高く）",
+    howtoDoubleJumpTouch: "空中でもう一度タップで2段ジャンプ",
+    howtoSteerTouch: "左右ボタンを押し続けて移動",
     howtoGoal: "コインを集め、鳥をかわし、ルートを選ぼう",
     playHint:
       "クリック / SPACEでジャンプ（長押しで高く） · 空中で2段ジャンプ · マウス / ←→で移動",
     playHintTouch:
-      "上フリックでジャンプ · 空中で上フリックして2段ジャンプ · 左右スワイプで移動",
+      "▲ボタンでジャンプ（長押しで高く・空中で2段） · ◀▶ボタンで移動",
+    touchLeftLabel: "左へ移動",
+    touchRightLabel: "右へ移動",
+    touchJumpLabel: "ジャンプ",
 
     // Live HUD
     hudDistance: "距離",

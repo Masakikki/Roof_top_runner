@@ -3,10 +3,10 @@ import { applyStaticI18n, isTouchUI, setTouchUI } from "./i18n.js";
 import { SoundEngine } from "./audio.js";
 import { RooftopRunner } from "./game.js";
 import { GameRenderer } from "./render.js";
-import { TouchController } from "./touch.js";
+import { TouchButtonController } from "./touch.js";
 
 /* ============================================================================
- * Entry Point: DOM Wiring, Desktop & Touch Controls & Main Loop
+ * Entry Point: DOM Wiring, Desktop & Touch Button Controls & Main Loop
  * ============================================================================ */
 const canvas = document.getElementById("game");
 const wrapEl = document.getElementById("wrap");
@@ -30,6 +30,10 @@ const dom = {
   warpTitle: document.getElementById("warpTitle"),
   warpSub: document.getElementById("warpSub"),
   birdBanner: document.getElementById("birdBanner"),
+  touchControls: document.getElementById("touchControls"),
+  touchLeftBtn: document.getElementById("touchLeftBtn"),
+  touchRightBtn: document.getElementById("touchRightBtn"),
+  touchJumpBtn: document.getElementById("touchJumpBtn"),
   playHint: document.getElementById("playHint"),
   titleOverlay: document.getElementById("titleOverlay"),
   resultOverlay: document.getElementById("resultOverlay"),
@@ -48,17 +52,25 @@ const dom = {
 const sound = new SoundEngine();
 const game = new RooftopRunner(sound);
 const renderer = new GameRenderer(canvas, wrapEl, dom);
-const touchController = new TouchController(game, () => wrapEl.getBoundingClientRect().width);
+const touchButtons = new TouchButtonController(game, {
+  left: dom.touchLeftBtn,
+  right: dom.touchRightBtn,
+  jump: dom.touchJumpBtn
+});
 
-function ensureTouchUILabels() {
-  if (!isTouchUI()) {
-    setTouchUI(true);
+function setTouchUIMode(enabled) {
+  if (isTouchUI() !== enabled) {
+    setTouchUI(enabled);
     applyStaticI18n();
+    if (!enabled) {
+      touchButtons.reset();
+    }
+    renderer.syncHUD(game);
   }
 }
 
 function startGame() {
-  touchController.reset();
+  touchButtons.reset();
   renderer.hideAllOverlays();
   game.mouseNormX = 0;
   game.lastMousePx = null;
@@ -66,7 +78,7 @@ function startGame() {
 }
 
 game.onGameOver = (finalScore) => {
-  touchController.reset();
+  touchButtons.reset();
   renderer.showResult(game, finalScore);
 };
 
@@ -89,7 +101,7 @@ document.getElementById("shareXBtn").addEventListener("click", (e) => {
 
 document.getElementById("toTitleBtn").addEventListener("click", (e) => {
   e.stopPropagation();
-  touchController.reset();
+  touchButtons.reset();
   renderer.showTitleOverlay();
   game.reset("title");
   renderer.refreshBestLabels(game.best);
@@ -102,7 +114,35 @@ dom.muteBtn.addEventListener("click", (e) => {
   renderer.refreshMuteButton(sound.muted);
 });
 
-// Mouse / Pointer & Touch Steering / Jump
+// On-Screen Touch Buttons (Touch Devices Only, Shown During Gameplay)
+function bindTouchButton(el, action) {
+  if (!el) return;
+  el.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.pointerType === "touch") setTouchUIMode(true);
+    try {
+      if (typeof el.setPointerCapture === "function") {
+        el.setPointerCapture(e.pointerId);
+      }
+    } catch (_) {}
+    touchButtons.press(action, e.pointerId);
+  });
+  const onRelease = (e) => {
+    e.stopPropagation();
+    touchButtons.release(action, e.pointerId);
+  };
+  el.addEventListener("pointerup", onRelease);
+  el.addEventListener("pointercancel", onRelease);
+  el.addEventListener("lostpointercapture", onRelease);
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+
+bindTouchButton(dom.touchLeftBtn, "left");
+bindTouchButton(dom.touchRightBtn, "right");
+bindTouchButton(dom.touchJumpBtn, "jump");
+
+// Desktop Mouse Steering & Jump (Touch uses on-screen buttons only; no swipe/flick)
 function updateMouseSteering(clientX) {
   if (game.state === "playing" && !game.p.onRoof) return;
   const rect = wrapEl.getBoundingClientRect();
@@ -112,14 +152,13 @@ function updateMouseSteering(clientX) {
 
 wrapEl.addEventListener("pointerdown", (e) => {
   if (e.pointerType === "touch") {
-    ensureTouchUILabels();
-    if (e.target.closest("button")) return;
-    if (game.state === "playing") {
-      touchController.onPointerDown(e.pointerId, e.clientX, e.clientY);
-    }
+    setTouchUIMode(true);
     return;
   }
 
+  if (e.pointerType === "mouse") {
+    setTouchUIMode(false);
+  }
   if (e.target.closest("button")) return;
   if (e.button !== undefined && e.button !== 0) return;
   if (game.state === "playing") {
@@ -131,15 +170,9 @@ wrapEl.addEventListener("pointerdown", (e) => {
   }
 });
 
-window.addEventListener("pointermove", (e) => {
-  if (e.pointerType === "touch") {
-    touchController.onPointerMove(e.pointerId, e.clientX, e.clientY);
-  }
-});
-
 window.addEventListener("pointerup", (e) => {
   if (e.pointerType === "touch") {
-    touchController.onPointerUp(e.pointerId, e.clientX, e.clientY);
+    touchButtons.releasePointer(e.pointerId);
     return;
   }
   game.onJumpRelease();
@@ -147,14 +180,14 @@ window.addEventListener("pointerup", (e) => {
 
 window.addEventListener("pointercancel", (e) => {
   if (e.pointerType === "touch") {
-    touchController.onPointerCancel(e.pointerId);
+    touchButtons.releasePointer(e.pointerId);
     return;
   }
   game.onJumpRelease();
 });
 
 window.addEventListener("blur", () => {
-  touchController.reset();
+  touchButtons.reset();
   game.onJumpRelease();
   game.keys.left = false;
   game.keys.right = false;
@@ -192,6 +225,7 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
     e.preventDefault();
     if (e.repeat) return;
+    setTouchUIMode(false);
     if (game.state === "title") {
       if (e.code === "Space") startGame();
       return;
@@ -214,11 +248,13 @@ window.addEventListener("keydown", (e) => {
 
   if (e.code === "ArrowLeft" || e.code === "KeyA") {
     e.preventDefault();
+    setTouchUIMode(false);
     game.keys.left = true;
     game.controlMode = "keyboard";
   }
   if (e.code === "ArrowRight" || e.code === "KeyD") {
     e.preventDefault();
+    setTouchUIMode(false);
     game.keys.right = true;
     game.controlMode = "keyboard";
   }

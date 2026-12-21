@@ -713,6 +713,78 @@ button {
   100% { transform: scale(1); opacity: 1; }
 }
 
+/* On-Screen Touch Controls (Touch Devices Only, Playing State Only) */
+#touchControls {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 14;
+}
+
+#touchControls.show {
+  display: block;
+}
+
+.touch-pad-left {
+  position: absolute;
+  left: calc(18px + env(safe-area-inset-left, 0px));
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+}
+
+.touch-pad-right {
+  position: absolute;
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.touch-btn {
+  pointer-events: auto;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.36);
+  background: rgba(12, 22, 42, 0.42);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 8px 22px rgba(6, 14, 28, 0.3);
+  transition: transform 0.08s ease, background 0.08s ease, border-color 0.08s ease;
+}
+
+.touch-jump-btn {
+  background: rgba(230, 57, 70, 0.44);
+  border-color: rgba(255, 220, 180, 0.52);
+}
+
+.touch-btn.pressed {
+  transform: scale(0.92);
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+.touch-jump-btn.pressed {
+  background: rgba(255, 110, 82, 0.72);
+  border-color: rgba(255, 240, 200, 0.92);
+}
+
+#touchControls.show ~ #playHint {
+  bottom: calc(184px + env(safe-area-inset-bottom, 0px));
+}
+
 @media (max-width: 560px) {
   #hud {
     padding: 10px 12px;
@@ -747,5 +819,18 @@ button {
   .card {
     padding: 22px 18px 20px;
     gap: 12px;
+  }
+  .touch-btn {
+    width: 66px;
+    height: 66px;
+    font-size: 24px;
+  }
+  .touch-pad-right {
+    gap: 12px;
+  }
+  #touchControls.show ~ #playHint {
+    bottom: calc(174px + env(safe-area-inset-bottom, 0px));
+    font-size: 11.5px;
+    padding: 6px 14px;
   }
 }
