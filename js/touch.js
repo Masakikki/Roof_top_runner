@@ -1,43 +1,48 @@
 import { CONFIG, clamp } from "./config.js";
 
 /* ============================================================================
- * TouchController - Smartphone Swipe-to-Steer & Tap/Hold-to-Jump Handler
+ * TouchController - Smartphone Swipe-to-Steer & Flick-Up-to-Jump Handler
  *
- * - Distinguishes tap vs. horizontal swipe using a movement threshold so
- *   swiping never triggers an accidental jump and slight finger jitter still
- *   counts as a tap (or mid-air double jump).
- * - Holding a stationary finger past touchHoldJumpMs commits to a held high
- *   jump. Lateral swipe steering is accepted only while grounded on a roof.
+ * - Classifies each touch by movement direction:
+ *   - Quick upward flick (-dy >= threshold & upward-dominant) -> jump / double jump
+ *   - Horizontal drag (|dx| >= threshold & |dx| >= upDist) -> steer while grounded
+ *   - Stationary taps do not trigger jumps
  * - Uses incremental drag deltas so reversing direction near screen edges has
- *   no deadzone and supports two-thumb play (swipe + tap simultaneously).
+ *   no deadzone and supports two-thumb play (swipe + flick simultaneously).
  * ============================================================================ */
 export class TouchController {
   constructor(game, getViewportWidth, options = {}) {
     this.game = game;
     this.getViewportWidth = getViewportWidth;
     this.swipeThresholdPx = options.swipeThresholdPx ?? CONFIG.touchSwipeThresholdPx;
-    this.holdJumpMs = options.holdJumpMs ?? CONFIG.touchHoldJumpMs;
-    this.shortTapReleaseMs = options.shortTapReleaseMs ?? CONFIG.touchShortTapReleaseMs;
+    this.flickUpThresholdPx = options.flickUpThresholdPx ?? CONFIG.touchFlickUpThresholdPx;
+    this.flickUpDominance = options.flickUpDominance ?? CONFIG.touchFlickUpDominance;
+    this.flickMaxDurationMs = options.flickMaxDurationMs ?? CONFIG.touchFlickMaxDurationMs;
+    this.flickJumpHoldMs = options.flickJumpHoldMs ?? CONFIG.touchFlickJumpHoldMs;
     this.dragSpanRatio = options.dragSpanRatio ?? CONFIG.touchDragSpanRatio;
+    this.now = options.now ?? (() => (typeof performance !== "undefined" ? performance.now() : Date.now()));
     this.schedule = options.setTimeout ?? ((fn, ms) => setTimeout(fn, ms));
     this.cancelSchedule = options.clearTimeout ?? ((id) => clearTimeout(id));
 
     this.pointers = new Map();
-    this.shortTapTimer = null;
+    this.flickReleaseTimer = null;
   }
 
-  _hasActiveJumpHold() {
-    for (const entry of this.pointers.values()) {
-      if (entry.mode === "jump") return true;
+  _clearFlickReleaseTimer() {
+    if (this.flickReleaseTimer !== null) {
+      this.cancelSchedule(this.flickReleaseTimer);
+      this.flickReleaseTimer = null;
     }
-    return false;
   }
 
-  _clearShortTapTimer() {
-    if (this.shortTapTimer !== null) {
-      this.cancelSchedule(this.shortTapTimer);
-      this.shortTapTimer = null;
-    }
+  _triggerFlickJump() {
+    if (this.game.state !== "playing") return;
+    this._clearFlickReleaseTimer();
+    this.game.onJumpPress();
+    this.flickReleaseTimer = this.schedule(() => {
+      this.flickReleaseTimer = null;
+      this.game.onJumpRelease();
+    }, this.flickJumpHoldMs);
   }
 
   _applyDragDelta(dx) {
@@ -49,6 +54,45 @@ export class TouchController {
     this.game.mouseNormX = clamp(this.game.mouseNormX + (dx / dragSpan) * 2, -1, 1);
   }
 
+  _tryClassifyPending(entry, clientX, clientY, allowSwipe) {
+    const tNow = this.now();
+
+    // Refresh flick window if the finger rested or moved downward before flicking up
+    if (clientY > entry.flickStartY || tNow - entry.flickStartTime > this.flickMaxDurationMs) {
+      entry.flickStartX = clientX;
+      entry.flickStartY = clientY;
+      entry.flickStartTime = tNow;
+    }
+
+    const flickDx = clientX - entry.flickStartX;
+    const flickUpDist = entry.flickStartY - clientY;
+    const absFlickDx = Math.abs(flickDx);
+    const flickElapsed = tNow - entry.flickStartTime;
+
+    if (
+      flickUpDist >= this.flickUpThresholdPx &&
+      flickUpDist > absFlickDx * this.flickUpDominance &&
+      flickElapsed <= this.flickMaxDurationMs
+    ) {
+      entry.mode = "flickJump";
+      this._triggerFlickJump();
+      return;
+    }
+
+    if (!allowSwipe) return;
+
+    const totalDx = clientX - entry.startX;
+    const totalUpDist = Math.max(0, entry.startY - clientY);
+    const absTotalDx = Math.abs(totalDx);
+
+    if (absTotalDx >= this.swipeThresholdPx && absTotalDx >= totalUpDist) {
+      entry.mode = "swipe";
+      const effectiveStart = entry.startX + Math.sign(totalDx) * (this.swipeThresholdPx * 0.5);
+      this._applyDragDelta(clientX - effectiveStart);
+      entry.lastX = clientX;
+    }
+  }
+
   onPointerDown(pointerId, clientX, clientY) {
     if (this.game.state !== "playing") return;
 
@@ -56,30 +100,17 @@ export class TouchController {
       this.game.sound.ensure();
     }
 
-    if (this.pointers.has(pointerId)) {
-      const prev = this.pointers.get(pointerId);
-      if (prev.holdTimer !== null) this.cancelSchedule(prev.holdTimer);
-      this.pointers.delete(pointerId);
-    }
-
-    const entry = {
+    const tNow = this.now();
+    this.pointers.set(pointerId, {
       id: pointerId,
       startX: clientX,
       startY: clientY,
+      flickStartX: clientX,
+      flickStartY: clientY,
+      flickStartTime: tNow,
       lastX: clientX,
-      mode: "pending", // "pending" | "jump" | "swipe"
-      holdTimer: null
-    };
-
-    entry.holdTimer = this.schedule(() => {
-      entry.holdTimer = null;
-      if (this.game.state !== "playing" || entry.mode !== "pending") return;
-      this._clearShortTapTimer();
-      entry.mode = "jump";
-      this.game.onJumpPress();
-    }, this.holdJumpMs);
-
-    this.pointers.set(pointerId, entry);
+      mode: "pending" // "pending" | "flickJump" | "swipe"
+    });
   }
 
   onPointerMove(pointerId, clientX, clientY) {
@@ -90,19 +121,8 @@ export class TouchController {
       return;
     }
 
-    const totalDx = clientX - entry.startX;
-
     if (entry.mode === "pending") {
-      if (Math.abs(totalDx) >= this.swipeThresholdPx) {
-        if (entry.holdTimer !== null) {
-          this.cancelSchedule(entry.holdTimer);
-          entry.holdTimer = null;
-        }
-        entry.mode = "swipe";
-        const effectiveStart = entry.startX + Math.sign(totalDx) * (this.swipeThresholdPx * 0.5);
-        this._applyDragDelta(clientX - effectiveStart);
-        entry.lastX = clientX;
-      }
+      this._tryClassifyPending(entry, clientX, clientY, true);
       return;
     }
 
@@ -115,63 +135,31 @@ export class TouchController {
     }
   }
 
-  onPointerUp(pointerId) {
+  onPointerUp(pointerId, clientX, clientY) {
     const entry = this.pointers.get(pointerId);
     if (!entry) return;
-    if (entry.holdTimer !== null) {
-      this.cancelSchedule(entry.holdTimer);
-      entry.holdTimer = null;
-    }
     this.pointers.delete(pointerId);
 
-    if (entry.mode === "pending") {
-      if (this.game.state === "playing") {
-        this._clearShortTapTimer();
-        this.game.onJumpPress();
-        this.shortTapTimer = this.schedule(() => {
-          this.shortTapTimer = null;
-          if (!this._hasActiveJumpHold()) {
-            this.game.onJumpRelease();
-          }
-        }, this.shortTapReleaseMs);
-      }
-      return;
-    }
-
-    if (entry.mode === "jump") {
-      if (!this._hasActiveJumpHold()) {
-        this.game.onJumpRelease();
-      }
+    // Catch ultra-fast single-frame upward flicks where final coords arrive on pointerup
+    if (
+      entry.mode === "pending" &&
+      this.game.state === "playing" &&
+      clientX !== undefined &&
+      clientY !== undefined
+    ) {
+      this._tryClassifyPending(entry, clientX, clientY, false);
     }
   }
 
   onPointerCancel(pointerId) {
-    const entry = this.pointers.get(pointerId);
-    if (!entry) return;
-    if (entry.holdTimer !== null) {
-      this.cancelSchedule(entry.holdTimer);
-      entry.holdTimer = null;
-    }
-    const wasJump = entry.mode === "jump";
     this.pointers.delete(pointerId);
-    if (wasJump && !this._hasActiveJumpHold()) {
-      this.game.onJumpRelease();
-    }
   }
 
   reset() {
-    let hadJump = false;
-    for (const entry of this.pointers.values()) {
-      if (entry.holdTimer !== null) {
-        this.cancelSchedule(entry.holdTimer);
-        entry.holdTimer = null;
-      }
-      if (entry.mode === "jump") hadJump = true;
-    }
     this.pointers.clear();
-    const hadShortTap = this.shortTapTimer !== null;
-    this._clearShortTapTimer();
-    if (hadJump || hadShortTap) {
+    const hadFlickTimer = this.flickReleaseTimer !== null;
+    this._clearFlickReleaseTimer();
+    if (hadFlickTimer) {
       this.game.onJumpRelease();
     }
   }

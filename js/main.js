@@ -139,7 +139,7 @@ window.addEventListener("pointermove", (e) => {
 
 window.addEventListener("pointerup", (e) => {
   if (e.pointerType === "touch") {
-    touchController.onPointerUp(e.pointerId);
+    touchController.onPointerUp(e.pointerId, e.clientX, e.clientY);
     return;
   }
   game.onJumpRelease();

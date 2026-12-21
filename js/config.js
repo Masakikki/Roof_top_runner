@@ -29,11 +29,13 @@ export const CONFIG = {
   steerRangeSplit: 6.4,       // Wider lateral range at branch choice point
   roofEdgeGrace: 0.34,        // Forgiving lateral edge margin when landing
 
-  // Touch controls (Swipe to steer, Tap / Hold to jump & double jump)
-  touchSwipeThresholdPx: 14,  // Horizontal drag distance (px) to classify as swipe instead of tap
-  touchHoldJumpMs: 95,        // Stationary hold duration (ms) before starting a high-jump hold
-  touchShortTapReleaseMs: 55, // Brief hold window (ms) for crisp quick-tap jump height
-  touchDragSpanRatio: 0.65,   // Fraction of viewport width mapping to full -1..+1 steering range
+  // Touch controls (Swipe left/right to steer, Flick up to jump & double jump)
+  touchSwipeThresholdPx: 14,   // Horizontal drag distance (px) to classify as swipe
+  touchFlickUpThresholdPx: 22, // Upward drag distance (px) to trigger flick jump
+  touchFlickUpDominance: 1.2,  // Required upward-to-horizontal ratio to avoid swipe misdetection
+  touchFlickMaxDurationMs: 320,// Max gesture window (ms) for an upward flick
+  touchFlickJumpHoldMs: 260,   // Auto-release window (ms) so flick jump achieves full jump arc
+  touchDragSpanRatio: 0.65,    // Fraction of viewport width mapping to full -1..+1 steering range
 
   // Rooftop & gap generation
   roofHalfW: 3.45,            // Standard single-lane half-width
