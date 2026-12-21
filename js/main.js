@@ -12,7 +12,11 @@ const wrapEl = document.getElementById("wrap");
 const dom = {
   distVal: document.getElementById("distVal"),
   scoreVal: document.getElementById("scoreVal"),
+  locationPill: document.getElementById("locationPill"),
   locationVal: document.getElementById("locationVal"),
+  warpNextLabel: document.getElementById("warpNextLabel"),
+  warpRemainVal: document.getElementById("warpRemainVal"),
+  warpProgressFill: document.getElementById("warpProgressFill"),
   muteBtn: document.getElementById("muteBtn"),
   comboBox: document.getElementById("comboBox"),
   comboText: document.getElementById("comboText"),

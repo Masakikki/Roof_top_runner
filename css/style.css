@@ -85,13 +85,79 @@ canvas {
 
 .hud-location {
   text-align: right;
-  min-width: 148px;
+  min-width: 156px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 
 .hud-location .hud-value {
   font-size: 15px;
   color: #9cecff;
   white-space: nowrap;
+}
+
+.hud-location.city-warp {
+  border-color: rgba(255, 212, 59, 0.78);
+  background: linear-gradient(135deg, rgba(24, 22, 52, 0.82), rgba(76, 32, 58, 0.78));
+  box-shadow: 0 6px 22px rgba(8, 16, 32, 0.34), 0 0 18px rgba(255, 212, 59, 0.26);
+}
+
+.warp-progress {
+  margin-top: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+}
+
+.warp-progress-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.warp-progress-label {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(156, 236, 255, 0.88);
+}
+
+.warp-progress-dist {
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.warp-progress-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.warp-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4dabf7, #74f0ff);
+  box-shadow: 0 0 8px rgba(116, 240, 255, 0.55);
+}
+
+.hud-location.city-warp .warp-progress-label {
+  color: #ffd43b;
+}
+
+.hud-location.city-warp .warp-progress-dist {
+  color: #fff3bf;
+}
+
+.hud-location.city-warp .warp-progress-fill {
+  background: linear-gradient(90deg, #ff922b, #ffd43b, #fff3bf);
+  box-shadow: 0 0 10px rgba(255, 212, 59, 0.7);
 }
 
 #muteBtn {
@@ -618,6 +684,17 @@ canvas {
   }
   .hud-location .hud-value {
     font-size: 12px;
+  }
+  .warp-progress {
+    margin-top: 4px;
+    gap: 2px;
+  }
+  .warp-progress-meta {
+    font-size: 9px;
+    gap: 5px;
+  }
+  .warp-progress-bar {
+    height: 3.5px;
   }
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);

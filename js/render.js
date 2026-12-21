@@ -1882,6 +1882,20 @@ export class GameRenderer {
     this.dom.locationVal.textContent =
       game.currentCity.name + " · " + game.currentDistrict.name;
 
+    // Next District / City Warp Progress
+    const warpStep = CONFIG.districtWarpStep;
+    const cityStep = warpStep * CONFIG.districtsPerCity;
+    const warpInSeg = distM % warpStep;
+    const warpRemain = warpStep - warpInSeg;
+    const nextWarpMeters = distM + warpRemain;
+    const isNextCityWarp = nextWarpMeters % cityStep === 0;
+    const warpPct = (warpInSeg / warpStep) * 100;
+
+    this.dom.locationPill.classList.toggle("city-warp", isNextCityWarp);
+    this.dom.warpNextLabel.textContent = isNextCityWarp ? "★ City Warp" : "District Warp";
+    this.dom.warpRemainVal.textContent = warpRemain + "m";
+    this.dom.warpProgressFill.style.width = warpPct.toFixed(1) + "%";
+
     // Combo & Fever Display
     const showCombo = game.state === "playing" && (game.combo >= 1 || game.fever > 0);
     this.dom.comboBox.classList.toggle("visible", showCombo);
