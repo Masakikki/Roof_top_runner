@@ -7,7 +7,7 @@ import { CONFIG, clamp } from "./config.js";
  *   swiping never triggers an accidental jump and slight finger jitter still
  *   counts as a tap (or mid-air double jump).
  * - Holding a stationary finger past touchHoldJumpMs commits to a held high
- *   jump while still allowing mid-air horizontal steering adjustments.
+ *   jump. Lateral swipe steering is accepted only while grounded on a roof.
  * - Uses incremental drag deltas so reversing direction near screen edges has
  *   no deadzone and supports two-thumb play (swipe + tap simultaneously).
  * ============================================================================ */
@@ -41,6 +41,7 @@ export class TouchController {
   }
 
   _applyDragDelta(dx) {
+    if (!this.game.p || !this.game.p.onRoof) return;
     const viewW = this.getViewportWidth();
     if (viewW <= 0) return;
     const dragSpan = Math.max(120, viewW * this.dragSpanRatio);
@@ -67,7 +68,6 @@ export class TouchController {
       startY: clientY,
       lastX: clientX,
       mode: "pending", // "pending" | "jump" | "swipe"
-      steeringActive: false,
       holdTimer: null
     };
 
@@ -99,7 +99,6 @@ export class TouchController {
           entry.holdTimer = null;
         }
         entry.mode = "swipe";
-        entry.steeringActive = true;
         const effectiveStart = entry.startX + Math.sign(totalDx) * (this.swipeThresholdPx * 0.5);
         this._applyDragDelta(clientX - effectiveStart);
         entry.lastX = clientX;
@@ -112,22 +111,6 @@ export class TouchController {
       entry.lastX = clientX;
       if (stepDx !== 0) {
         this._applyDragDelta(stepDx);
-      }
-      return;
-    }
-
-    if (entry.mode === "jump") {
-      if (!entry.steeringActive) {
-        if (Math.abs(totalDx) >= this.swipeThresholdPx) {
-          entry.steeringActive = true;
-          entry.lastX = clientX;
-        }
-      } else {
-        const stepDx = clientX - entry.lastX;
-        entry.lastX = clientX;
-        if (stepDx !== 0) {
-          this._applyDragDelta(stepDx);
-        }
       }
     }
   }

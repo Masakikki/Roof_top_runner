@@ -104,6 +104,7 @@ dom.muteBtn.addEventListener("click", (e) => {
 
 // Mouse / Pointer & Touch Steering / Jump
 function updateMouseSteering(clientX) {
+  if (game.state === "playing" && !game.p.onRoof) return;
   const rect = wrapEl.getBoundingClientRect();
   if (rect.width <= 0) return;
   game.mouseNormX = clamp(((clientX - rect.left) / rect.width - 0.5) * 2, -1, 1);
@@ -122,8 +123,10 @@ wrapEl.addEventListener("pointerdown", (e) => {
   if (e.target.closest("button")) return;
   if (e.button !== undefined && e.button !== 0) return;
   if (game.state === "playing") {
-    game.controlMode = "mouse";
-    updateMouseSteering(e.clientX);
+    if (game.p.onRoof) {
+      game.controlMode = "mouse";
+      updateMouseSteering(e.clientX);
+    }
     game.onJumpPress();
   }
 });
@@ -159,6 +162,7 @@ window.addEventListener("blur", () => {
 
 wrapEl.addEventListener("pointermove", (e) => {
   if (e.pointerType === "touch") return;
+  if (game.state === "playing" && !game.p.onRoof) return;
   if (game.lastMousePx === null || Math.abs(e.clientX - game.lastMousePx) > 4) {
     game.lastMousePx = e.clientX;
     if (!game.keys.left && !game.keys.right) {

@@ -898,12 +898,12 @@ export class RooftopRunner {
     this.visualCurve = lerp(this.visualCurve, targetCurve, Math.min(1, dt * CONFIG.branchCurveSmoothRate));
     this.horizonPan += this.visualCurve * forwardSpeed * dt * 260;
 
-    // Lateral Steering around the active corridor (Mouse OR Keyboard ←→ / A・D)
+    // Lateral Steering around the active corridor (grounded only: Mouse/Touch OR Keyboard ←→ / A・D)
     const steerRange = nearUncommittedSplit ? CONFIG.steerRangeSplit : CONFIG.steerRangeNormal;
     let steerVel = 0;
     const keyDir = (this.keys.right ? 1 : 0) - (this.keys.left ? 1 : 0);
 
-    if (!this.wallHit) {
+    if (p.onRoof && !this.wallHit) {
       if (keyDir !== 0) {
         this.controlMode = "keyboard";
         steerVel = keyDir * CONFIG.lateralSpeed;
@@ -912,12 +912,17 @@ export class RooftopRunner {
         const diff = targetX - p.x;
         steerVel = clamp(diff * CONFIG.mouseTrackGain, -CONFIG.lateralSpeed * 1.15, CONFIG.lateralSpeed * 1.15);
       }
+      p.vx = lerp(p.vx, steerVel, Math.min(1, dt * 11));
+    } else if (!this.wallHit) {
+      // Disallow lateral movement while jumping or falling
+      p.vx = 0;
+    } else {
+      p.vx = lerp(p.vx, 0, Math.min(1, dt * 11));
     }
 
-    p.vx = lerp(p.vx, steerVel, Math.min(1, dt * 11));
-
-    // Gently carry player along curved track drift in keyboard mode (without interfering with steering)
-    if (this.controlMode === "keyboard" && inCommittedCurve && !this.isFalling && !this.wallHit) {
+    // Gently carry player along curved track drift in keyboard mode or while airborne
+    // so relative lane offset stays intact across curved branch gaps without mid-air steering
+    if ((this.controlMode === "keyboard" || !p.onRoof) && inCommittedCurve && !this.isFalling && !this.wallHit) {
       p.x += corridorDelta;
     }
     p.x = clamp(
