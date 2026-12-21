@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Rooftop Runner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23182942'/%3E%3Cpath d='M8 52V34h12v18zm16 0V22h14v30zm18 0V28h14v24z' fill='%234dabf7'/%3E%3Cpath d='M20 26c8-6 18-6 26-2' stroke='%23e63946' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='28' cy='18' r='5' fill='%23ffd43b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <!-- Live HUD -->
+  <div id="hud">
+    <div class="hud-group">
+      <div class="hud-pill" id="distPill">
+        <span class="hud-label">Distance</span>
+        <span class="hud-value" id="distVal">0m</span>
+      </div>
+      <div class="hud-pill" id="scorePill">
+        <span class="hud-label">Score</span>
+        <span class="hud-value" id="scoreVal">0</span>
+      </div>
+    </div>
+
+    <div class="hud-group hud-right">
+      <div class="hud-pill hud-location" id="locationPill">
+        <span class="hud-label">Skyline</span>
+        <span class="hud-value" id="locationVal">Tokyo · Downtown</span>
+      </div>
+      <button id="muteBtn" type="button" aria-label="Toggle Sound" title="Toggle Sound (M)">🔊</button>
+    </div>
+  </div>
+
+  <!-- Combo & Fever HUD -->
+  <div id="comboBox">
+    <div id="feverPanel">
+      <div id="feverText">FEVER ×2 · 6.0s</div>
+      <div id="feverBarWrap"><div id="feverBarFill"></div></div>
+    </div>
+    <div id="comboText">2 COMBO</div>
+    <div id="comboBarWrap"><div id="comboBarFill"></div></div>
+  </div>
+
+  <!-- Dynamic Event Banners -->
+  <div id="alertStack">
+    <div id="warpBanner" class="warp-banner">
+      <div id="warpMilestone" class="warp-milestone">500m MILESTONE!</div>
+      <div id="warpTitle" class="warp-title">NEON DISTRICT</div>
+      <div id="warpSub" class="warp-sub">Tokyo · Bustling Skyline &amp; Glowing Signs</div>
+    </div>
+    <div id="birdBanner" class="bird-banner">🐦 Bird Strike! Combo Lost!</div>
+  </div>
+
+  <!-- Brief Controls Hint at Run Start -->
+  <div id="playHint">CLICK / SPACE to jump (hold for higher) · Mid-air press for Double Jump · Mouse / ←→ to steer</div>
+
+  <!-- Title Overlay -->
+  <div id="titleOverlay" class="overlay">
+    <div class="card">
+      <div class="logo-badge" aria-hidden="true">🏃</div>
+      <div>
+        <h1 class="title-main">Rooftop Runner</h1>
+        <div class="tagline">Leap the rooftops. Chase the skyline.</div>
+      </div>
+
+      <div id="titleBestChip" class="best-chip hidden">Best: 0</div>
+
+      <div class="howto-box">
+        <div class="howto-row">
+          <div class="howto-icon">⬆</div>
+          <div>CLICK or SPACE to jump (hold for higher)</div>
+        </div>
+        <div class="howto-row">
+          <div class="howto-icon">⚡</div>
+          <div>Press again in mid-air for a double jump</div>
+        </div>
+        <div class="howto-row">
+          <div class="howto-icon">↔</div>
+          <div>Move mouse or ←→ to steer</div>
+        </div>
+        <div class="howto-row">
+          <div class="howto-icon">★</div>
+          <div>Collect coins, dodge birds, pick your route</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="startBtn" class="primary-btn" type="button">Start</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Overlay -->
+  <div id="resultOverlay" class="overlay hidden">
+    <div class="card">
+      <div id="newBestTag" class="new-best">★ NEW BEST! ★</div>
+
+      <h2 id="resultDist" class="result-dist">You ran 0m!</h2>
+
+      <div class="result-primary-row">
+        <div id="resultCoins" class="result-pill coin-pill">Coins: 0</div>
+        <div id="resultScore" class="result-pill score-pill">Score: 0</div>
+        <div id="resultBest" class="result-pill best-pill">Best: 0</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-cell">
+          <div class="stat-val" id="statCombo">0</div>
+          <div class="stat-lbl">Max Combo</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val" id="statNear">0</div>
+          <div class="stat-lbl">Near Miss</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val" id="statPerfect">0</div>
+          <div class="stat-lbl">Perfect</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-val" id="statCity">Tokyo</div>
+          <div class="stat-lbl">City</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="retryBtn" class="primary-btn" type="button">Play Again</button>
+      </div>
+      <button id="toTitleBtn" class="secondary-btn" type="button">Back to Title</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
