@@ -587,32 +587,12 @@ canvas {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 9px 18px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.34);
-  background: #0f1419;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
-  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
-}
-
-.share-x-btn:hover {
-  background: #1d262f;
-  border-color: rgba(255, 255, 255, 0.58);
-  transform: translateY(-1px);
-}
-
-.share-x-btn:active {
-  transform: translateY(1px) scale(0.98);
+  gap: 6px;
 }
 
 .share-x-icon {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   flex-shrink: 0;
 }
 
