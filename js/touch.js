@@ -3,12 +3,15 @@ import { CONFIG, clamp } from "./config.js";
 /* ============================================================================
  * TouchController - Smartphone Swipe-to-Steer & Flick-Up-to-Jump Handler
  *
- * - Classifies each touch by movement direction:
+ * - Classifies touches by movement direction:
  *   - Quick upward flick (-dy >= threshold & upward-dominant) -> jump / double jump
  *   - Horizontal drag (|dx| >= threshold & |dx| >= upDist) -> steer while grounded
  *   - Stationary taps do not trigger jumps
- * - Uses incremental drag deltas so reversing direction near screen edges has
- *   no deadzone and supports two-thumb play (swipe + flick simultaneously).
+ * - Supports continuous one-finger play: flicking sharply upward during an
+ *   ongoing left/right drag triggers a jump (or mid-air double jump) without
+ *   lifting the finger, and horizontal dragging continues seamlessly afterward.
+ * - Uses stricter upward dominance + velocity checks mid-drag so diagonal
+ *   swipes never cause accidental jumps.
  * ============================================================================ */
 export class TouchController {
   constructor(game, getViewportWidth, options = {}) {
@@ -18,6 +21,12 @@ export class TouchController {
     this.flickUpThresholdPx = options.flickUpThresholdPx ?? CONFIG.touchFlickUpThresholdPx;
     this.flickUpDominance = options.flickUpDominance ?? CONFIG.touchFlickUpDominance;
     this.flickMaxDurationMs = options.flickMaxDurationMs ?? CONFIG.touchFlickMaxDurationMs;
+    this.dragFlickUpThresholdPx =
+      options.dragFlickUpThresholdPx ?? CONFIG.touchDragFlickUpThresholdPx;
+    this.dragFlickDominance = options.dragFlickDominance ?? CONFIG.touchDragFlickDominance;
+    this.dragFlickWindowMs = options.dragFlickWindowMs ?? CONFIG.touchDragFlickWindowMs;
+    this.dragFlickMinVel = options.dragFlickMinVel ?? CONFIG.touchDragFlickMinVel;
+    this.flickCooldownMs = options.flickCooldownMs ?? CONFIG.touchFlickCooldownMs;
     this.flickJumpHoldMs = options.flickJumpHoldMs ?? CONFIG.touchFlickJumpHoldMs;
     this.dragSpanRatio = options.dragSpanRatio ?? CONFIG.touchDragSpanRatio;
     this.now = options.now ?? (() => (typeof performance !== "undefined" ? performance.now() : Date.now()));
@@ -35,7 +44,7 @@ export class TouchController {
     }
   }
 
-  _triggerFlickJump() {
+  _triggerFlickJump(entry, clientX, clientY, tNow) {
     if (this.game.state !== "playing") return;
     this._clearFlickReleaseTimer();
     this.game.onJumpPress();
@@ -43,6 +52,13 @@ export class TouchController {
       this.flickReleaseTimer = null;
       this.game.onJumpRelease();
     }, this.flickJumpHoldMs);
+
+    // Keep pointer in continuous drag mode so player can keep dragging after landing
+    // or flick upward again in mid-air after cooldown without lifting their finger.
+    entry.mode = "swipe";
+    entry.lastX = clientX;
+    entry.flickCooldownUntil = tNow + this.flickCooldownMs;
+    entry.samples = [];
   }
 
   _applyDragDelta(dx) {
@@ -52,6 +68,43 @@ export class TouchController {
     const dragSpan = Math.max(120, viewW * this.dragSpanRatio);
     this.game.controlMode = "mouse";
     this.game.mouseNormX = clamp(this.game.mouseNormX + (dx / dragSpan) * 2, -1, 1);
+  }
+
+  _recordSample(entry, clientX, clientY, tNow) {
+    entry.samples.push({ x: clientX, y: clientY, t: tNow });
+    const cutoff = tNow - this.dragFlickWindowMs;
+    while (entry.samples.length > 1 && entry.samples[0].t < cutoff) {
+      entry.samples.shift();
+    }
+  }
+
+  _tryDetectMidDragFlick(entry, clientX, clientY, tNow) {
+    if (tNow < entry.flickCooldownUntil) return false;
+
+    const cutoff = tNow - this.dragFlickWindowMs;
+    const minSampleTime = Math.max(cutoff, entry.flickCooldownUntil);
+
+    for (let i = entry.samples.length - 1; i >= 0; i--) {
+      const s = entry.samples[i];
+      if (s.t < minSampleTime) break;
+
+      const dt = tNow - s.t;
+      if (dt > this.dragFlickWindowMs) break;
+
+      const upDist = s.y - clientY;
+      if (upDist < this.dragFlickUpThresholdPx) continue;
+
+      const absDx = Math.abs(clientX - s.x);
+      if (upDist <= absDx * this.dragFlickDominance) continue;
+
+      const upVel = upDist / Math.max(1, dt);
+      if (upVel < this.dragFlickMinVel) continue;
+
+      this._triggerFlickJump(entry, clientX, clientY, tNow);
+      return true;
+    }
+
+    return false;
   }
 
   _tryClassifyPending(entry, clientX, clientY, allowSwipe) {
@@ -74,8 +127,7 @@ export class TouchController {
       flickUpDist > absFlickDx * this.flickUpDominance &&
       flickElapsed <= this.flickMaxDurationMs
     ) {
-      entry.mode = "flickJump";
-      this._triggerFlickJump();
+      this._triggerFlickJump(entry, clientX, clientY, tNow);
       return;
     }
 
@@ -90,6 +142,7 @@ export class TouchController {
       const effectiveStart = entry.startX + Math.sign(totalDx) * (this.swipeThresholdPx * 0.5);
       this._applyDragDelta(clientX - effectiveStart);
       entry.lastX = clientX;
+      entry.samples = [{ x: clientX, y: clientY, t: tNow }];
     }
   }
 
@@ -109,7 +162,9 @@ export class TouchController {
       flickStartY: clientY,
       flickStartTime: tNow,
       lastX: clientX,
-      mode: "pending" // "pending" | "flickJump" | "swipe"
+      flickCooldownUntil: 0,
+      samples: [{ x: clientX, y: clientY, t: tNow }],
+      mode: "pending" // "pending" | "swipe"
     });
   }
 
@@ -127,6 +182,14 @@ export class TouchController {
     }
 
     if (entry.mode === "swipe") {
+      const tNow = this.now();
+      const jumped = this._tryDetectMidDragFlick(entry, clientX, clientY, tNow);
+      if (jumped) return;
+
+      if (tNow >= entry.flickCooldownUntil) {
+        this._recordSample(entry, clientX, clientY, tNow);
+      }
+
       const stepDx = clientX - entry.lastX;
       entry.lastX = clientX;
       if (stepDx !== 0) {
@@ -140,14 +203,15 @@ export class TouchController {
     if (!entry) return;
     this.pointers.delete(pointerId);
 
+    if (this.game.state !== "playing" || clientX === undefined || clientY === undefined) {
+      return;
+    }
+
     // Catch ultra-fast single-frame upward flicks where final coords arrive on pointerup
-    if (
-      entry.mode === "pending" &&
-      this.game.state === "playing" &&
-      clientX !== undefined &&
-      clientY !== undefined
-    ) {
+    if (entry.mode === "pending") {
       this._tryClassifyPending(entry, clientX, clientY, false);
+    } else if (entry.mode === "swipe") {
+      this._tryDetectMidDragFlick(entry, clientX, clientY, this.now());
     }
   }
 
