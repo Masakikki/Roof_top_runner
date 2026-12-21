@@ -1,11 +1,12 @@
 import { clamp } from "./config.js";
-import { applyStaticI18n } from "./i18n.js";
+import { applyStaticI18n, isTouchUI, setTouchUI } from "./i18n.js";
 import { SoundEngine } from "./audio.js";
 import { RooftopRunner } from "./game.js";
 import { GameRenderer } from "./render.js";
+import { TouchController } from "./touch.js";
 
 /* ============================================================================
- * Entry Point: DOM Wiring, Desktop Controls & Main Loop
+ * Entry Point: DOM Wiring, Desktop & Touch Controls & Main Loop
  * ============================================================================ */
 const canvas = document.getElementById("game");
 const wrapEl = document.getElementById("wrap");
@@ -47,8 +48,17 @@ const dom = {
 const sound = new SoundEngine();
 const game = new RooftopRunner(sound);
 const renderer = new GameRenderer(canvas, wrapEl, dom);
+const touchController = new TouchController(game, () => wrapEl.getBoundingClientRect().width);
+
+function ensureTouchUILabels() {
+  if (!isTouchUI()) {
+    setTouchUI(true);
+    applyStaticI18n();
+  }
+}
 
 function startGame() {
+  touchController.reset();
   renderer.hideAllOverlays();
   game.mouseNormX = 0;
   game.lastMousePx = null;
@@ -56,6 +66,7 @@ function startGame() {
 }
 
 game.onGameOver = (finalScore) => {
+  touchController.reset();
   renderer.showResult(game, finalScore);
 };
 
@@ -78,6 +89,7 @@ document.getElementById("shareXBtn").addEventListener("click", (e) => {
 
 document.getElementById("toTitleBtn").addEventListener("click", (e) => {
   e.stopPropagation();
+  touchController.reset();
   renderer.showTitleOverlay();
   game.reset("title");
   renderer.refreshBestLabels(game.best);
@@ -90,7 +102,7 @@ dom.muteBtn.addEventListener("click", (e) => {
   renderer.refreshMuteButton(sound.muted);
 });
 
-// Mouse / Pointer Steering & Jump
+// Mouse / Pointer & Touch Steering / Jump
 function updateMouseSteering(clientX) {
   const rect = wrapEl.getBoundingClientRect();
   if (rect.width <= 0) return;
@@ -98,6 +110,15 @@ function updateMouseSteering(clientX) {
 }
 
 wrapEl.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "touch") {
+    ensureTouchUILabels();
+    if (e.target.closest("button")) return;
+    if (game.state === "playing") {
+      touchController.onPointerDown(e.pointerId, e.clientX, e.clientY);
+    }
+    return;
+  }
+
   if (e.target.closest("button")) return;
   if (e.button !== undefined && e.button !== 0) return;
   if (game.state === "playing") {
@@ -107,21 +128,37 @@ wrapEl.addEventListener("pointerdown", (e) => {
   }
 });
 
-window.addEventListener("pointerup", () => {
+window.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") {
+    touchController.onPointerMove(e.pointerId, e.clientX, e.clientY);
+  }
+});
+
+window.addEventListener("pointerup", (e) => {
+  if (e.pointerType === "touch") {
+    touchController.onPointerUp(e.pointerId);
+    return;
+  }
   game.onJumpRelease();
 });
 
-window.addEventListener("pointercancel", () => {
+window.addEventListener("pointercancel", (e) => {
+  if (e.pointerType === "touch") {
+    touchController.onPointerCancel(e.pointerId);
+    return;
+  }
   game.onJumpRelease();
 });
 
 window.addEventListener("blur", () => {
+  touchController.reset();
   game.onJumpRelease();
   game.keys.left = false;
   game.keys.right = false;
 });
 
 wrapEl.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") return;
   if (game.lastMousePx === null || Math.abs(e.clientX - game.lastMousePx) > 4) {
     game.lastMousePx = e.clientX;
     if (!game.keys.left && !game.keys.right) {
@@ -129,6 +166,21 @@ wrapEl.addEventListener("pointermove", (e) => {
     }
   }
   updateMouseSteering(e.clientX);
+});
+
+// Prevent mobile scroll, pull-to-refresh, pinch-zoom & double-tap zoom during gameplay
+wrapEl.addEventListener(
+  "touchmove",
+  (e) => {
+    if (game.state === "playing") {
+      e.preventDefault();
+    }
+  },
+  { passive: false }
+);
+wrapEl.addEventListener("gesturestart", (e) => e.preventDefault());
+wrapEl.addEventListener("dblclick", (e) => {
+  if (game.state === "playing") e.preventDefault();
 });
 
 // Keyboard Controls (Space to Jump / Double Jump, ←→ or A/D to Steer, M to Mute)

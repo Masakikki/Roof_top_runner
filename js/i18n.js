@@ -18,9 +18,14 @@ export const MESSAGES = {
     howtoJump: "CLICK or SPACE to jump (hold for higher)",
     howtoDoubleJump: "Press again in mid-air for a double jump",
     howtoSteer: "Move mouse or ←→ to steer",
+    howtoJumpTouch: "TAP to jump (hold for higher)",
+    howtoDoubleJumpTouch: "Tap again in mid-air for a double jump",
+    howtoSteerTouch: "Swipe left/right to steer",
     howtoGoal: "Collect coins, dodge birds, pick your route",
     playHint:
       "CLICK / SPACE to jump (hold for higher) · Mid-air press for Double Jump · Mouse / ←→ to steer",
+    playHintTouch:
+      "TAP to jump (hold for higher) · Mid-air tap for Double Jump · Swipe ←→ to steer",
 
     // Live HUD
     hudDistance: "Distance",
@@ -146,9 +151,14 @@ export const MESSAGES = {
     howtoJump: "クリック または SPACE でジャンプ（長押しで高く）",
     howtoDoubleJump: "空中でもう一度押すと2段ジャンプ",
     howtoSteer: "マウス移動 または ←→キーで左右に操作",
+    howtoJumpTouch: "タップでジャンプ（長押しで高く）",
+    howtoDoubleJumpTouch: "空中でもう一度タップすると2段ジャンプ",
+    howtoSteerTouch: "左右にスワイプして移動",
     howtoGoal: "コインを集め、鳥をかわし、ルートを選ぼう",
     playHint:
       "クリック / SPACEでジャンプ（長押しで高く） · 空中で2段ジャンプ · マウス / ←→で移動",
+    playHintTouch:
+      "タップでジャンプ（長押しで高く） · 空中で2段ジャンプ · 左右スワイプで移動",
 
     // Live HUD
     hudDistance: "距離",
@@ -273,7 +283,20 @@ export function detectLanguage(rawLang) {
   return String(source || "").trim().toLowerCase().startsWith("ja") ? "ja" : "en";
 }
 
+export function detectTouchDevice() {
+  if (typeof window === "undefined") return false;
+  const hasCoarsePointer =
+    typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+  const hasFinePointer =
+    typeof window.matchMedia === "function" && window.matchMedia("(any-pointer: fine)").matches;
+  const hasTouchPoints =
+    typeof navigator !== "undefined" && (navigator.maxTouchPoints || 0) > 0;
+  const hasTouchEvent = "ontouchstart" in window;
+  return hasCoarsePointer || ((hasTouchPoints || hasTouchEvent) && !hasFinePointer);
+}
+
 let currentLang = detectLanguage();
+let currentTouchUI = detectTouchDevice();
 
 export function getLang() {
   return currentLang;
@@ -282,6 +305,15 @@ export function getLang() {
 export function setLang(rawLang) {
   currentLang = detectLanguage(rawLang);
   return currentLang;
+}
+
+export function isTouchUI() {
+  return currentTouchUI;
+}
+
+export function setTouchUI(enabled) {
+  currentTouchUI = Boolean(enabled);
+  return currentTouchUI;
 }
 
 export function t(key, ...args) {
@@ -312,15 +344,20 @@ export function getDistrictText(districtId) {
   );
 }
 
-export function applyStaticI18n(doc = typeof document !== "undefined" ? document : null) {
+export function applyStaticI18n(
+  doc = typeof document !== "undefined" ? document : null,
+  options = {}
+) {
   if (!doc) return;
+  const touchMode = options.touch !== undefined ? Boolean(options.touch) : currentTouchUI;
   if (doc.documentElement) {
     doc.documentElement.lang = currentLang;
   }
   doc.title = t("pageTitle");
 
   doc.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.getAttribute("data-i18n");
+    const touchKey = touchMode ? el.getAttribute("data-i18n-touch") : null;
+    const key = touchKey || el.getAttribute("data-i18n");
     if (key) el.textContent = t(key);
   });
   doc.querySelectorAll("[data-i18n-aria]").forEach((el) => {

@@ -4,12 +4,16 @@
   padding: 0;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
   background: #0d162c;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: #162438;
@@ -19,6 +23,7 @@ html, body {
   position: fixed;
   inset: 0;
   overflow: hidden;
+  overscroll-behavior: none;
   touch-action: none;
   background: #489ce4;
 }
@@ -27,6 +32,11 @@ canvas {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
+}
+
+button {
+  touch-action: manipulation;
 }
 
 /* Top HUD */
@@ -433,6 +443,8 @@ canvas {
   width: min(94vw, 510px);
   max-height: 94vh;
   overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
   background: rgba(14, 24, 44, 0.88);
   border: 2px solid rgba(255, 255, 255, 0.22);
   border-radius: 26px;

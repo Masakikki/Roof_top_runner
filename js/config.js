@@ -29,6 +29,12 @@ export const CONFIG = {
   steerRangeSplit: 6.4,       // Wider lateral range at branch choice point
   roofEdgeGrace: 0.34,        // Forgiving lateral edge margin when landing
 
+  // Touch controls (Swipe to steer, Tap / Hold to jump & double jump)
+  touchSwipeThresholdPx: 14,  // Horizontal drag distance (px) to classify as swipe instead of tap
+  touchHoldJumpMs: 95,        // Stationary hold duration (ms) before starting a high-jump hold
+  touchShortTapReleaseMs: 55, // Brief hold window (ms) for crisp quick-tap jump height
+  touchDragSpanRatio: 0.65,   // Fraction of viewport width mapping to full -1..+1 steering range
+
   // Rooftop & gap generation
   roofHalfW: 3.45,            // Standard single-lane half-width
   highRiseHalfW: 2.55,        // Narrower rooftops in High-Rise district
