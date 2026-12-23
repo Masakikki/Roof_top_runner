@@ -93,8 +93,19 @@ document.getElementById("retryBtn").addEventListener("click", (e) => {
   startGame();
 });
 
-document.getElementById("shareXBtn").addEventListener("click", (e) => {
+document.getElementById("shareXBtn").addEventListener("click", async (e) => {
   e.stopPropagation();
+  const shareText = renderer.buildShareText(game);
+  if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
+      await navigator.share({ text: shareText });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        return;
+      }
+    }
+  }
   const shareUrl = renderer.buildShareUrl(game);
   window.open(shareUrl, "_blank", "noopener,noreferrer");
 });

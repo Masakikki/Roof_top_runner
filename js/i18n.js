@@ -79,7 +79,7 @@ export const MESSAGES = {
     statCity: "City",
     playAgain: "Play Again",
     backToTitle: "Back to Title",
-    shareOnX: "Share on X",
+    shareOnX: "Share",
     shareText: ({ distMeters, scoreStr, coins, cityName, url }) =>
       "I ran " +
       distMeters +
@@ -215,7 +215,7 @@ export const MESSAGES = {
     statCity: "到達都市",
     playAgain: "もう一度遊ぶ",
     backToTitle: "タイトルに戻る",
-    shareOnX: "Xで共有",
+    shareOnX: "共有する",
     shareText: ({ distMeters, scoreStr, coins, cityName, url }) =>
       "『屋上ダッシュ』で" +
       distMeters +
